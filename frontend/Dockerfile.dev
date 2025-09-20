@@ -1,0 +1,31 @@
+# Dockerfile для разработки Vue.js
+
+FROM node:20-alpine
+
+# Устанавливаем дополнительные пакеты
+RUN apk add --no-cache git
+
+# Создаем пользователя приложения
+RUN addgroup -g 1000 -S www && \
+    adduser -u 1000 -D -S -G www www
+
+# Устанавливаем рабочую директорию
+WORKDIR /app
+
+# Копируем package.json и package-lock.json
+COPY package*.json ./
+
+# Устанавливаем зависимости (включая dev)
+RUN npm install
+
+# Устанавливаем права доступа
+RUN chown -R www:www /app
+
+# Переключаемся на пользователя www
+USER www
+
+# Открываем порты для Vite dev server и HMR
+EXPOSE 3000 24678
+
+# Команда по умолчанию для разработки
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
